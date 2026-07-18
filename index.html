@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>货币政策如何影响市场 | Monetary Policy Map</title>
+  <meta name="description" content="直观理解加息、降息、QE 和 QT 如何影响标普 500、黄金、美国国债与美元。An interactive visual guide to monetary policy and market reactions.">
+  <meta name="keywords" content="货币政策,加息,降息,QE,QT,量化宽松,缩表,标普500,黄金,美债,美元,monetary policy,rate hikes,rate cuts,market reactions">
+  <meta name="author" content="Huajie Jin">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#080a0d">
+  <link rel="canonical" href="https://huajiejin.github.io/monetary-policy-map/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Monetary Policy Map">
+  <meta property="og:title" content="How Monetary Policy Moves Markets">
+  <meta property="og:description" content="See how rate hikes, cuts, QE and QT typically transmit into stocks, gold, Treasuries and the US dollar.">
+  <meta property="og:url" content="https://huajiejin.github.io/monetary-policy-map/">
+  <meta property="og:image" content="https://huajiejin.github.io/monetary-policy-map/assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Monetary Policy Map showing the transmission from policy to financial markets">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How Monetary Policy Moves Markets">
+  <meta name="twitter:description" content="An interactive visual guide to rate hikes, cuts, QE, QT and common market reactions.">
+  <meta name="twitter:image" content="https://huajiejin.github.io/monetary-policy-map/assets/social-preview.png">
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Monetary Policy Map",
+      "alternateName": "货币传导图谱",
+      "url": "https://huajiejin.github.io/monetary-policy-map/",
+      "description": "An interactive visual guide to how monetary tightening and easing affect major financial assets.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "inLanguage": ["en", "zh-CN"],
+      "isAccessibleForFree": true
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #080a0d;
+      --panel: #101317;
+      --panel-2: #15191e;
+      --line: rgba(255, 255, 255, .105);
+      --muted: #858d96;
+      --text: #f3f2ed;
+      --accent: #ff5d45;
+      --accent-rgb: 255, 93, 69;
+      --accent-soft: #ffc0b5;
+      --direction: -1;
+      --ease-out: cubic-bezier(.23, 1, .32, 1);
+      --ease-flow: cubic-bezier(.77, 0, .175, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { background: var(--bg); }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% -20%, rgba(var(--accent-rgb), .11), transparent 34rem),
+        linear-gradient(rgba(255, 255, 255, .022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .022) 1px, transparent 1px),
+        var(--bg);
+      background-size: auto, 4rem 4rem, 4rem 4rem, auto;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background-color 500ms var(--ease-out);
+    }
+
+    button { font: inherit; }
+
+    .shell {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 22px clamp(18px, 3vw, 48px) 32px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 42px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 700ms var(--ease-flow), height 700ms var(--ease-flow);
+    }
+
+    .brand-mark::before { width: 5px; height: 5px; background: var(--accent); }
+    .brand-mark::after { width: 13px; height: 13px; opacity: .55; }
+    body[data-mode="easing"] .brand-mark::after { width: 19px; height: 19px; }
+
+    .utility { display: flex; align-items: center; gap: 8px; }
+
+    .lang-switch {
+      display: flex;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .025);
+    }
+
+    .lang-switch button {
+      min-width: 34px;
+      padding: 6px 8px;
+      border: 0;
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      transition: color 180ms ease, background-color 180ms ease, transform 120ms var(--ease-out);
+    }
+
+    .lang-switch button[aria-pressed="true"] { color: var(--text); background: rgba(255, 255, 255, .1); }
+    .lang-switch button:active, .mode-button:active { transform: scale(.97); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(250px, 320px);
+      align-items: center;
+      gap: clamp(28px, 5vw, 72px);
+      padding: clamp(22px, 3.5vh, 38px) 0 clamp(20px, 3vh, 30px);
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 8px;
+      color: var(--accent-soft);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--accent); }
+
+    h1 {
+      max-width: 920px;
+      margin: 0;
+      font-size: clamp(44px, 4.7vw, 68px);
+      font-weight: 650;
+      line-height: .98;
+      letter-spacing: -.065em;
+      text-wrap: balance;
+    }
+
+    html[lang^="en"] h1 { font-size: clamp(40px, 4.45vw, 64px); line-height: .96; }
+
+    .hero-word { display: inline-block; color: var(--accent); }
+
+    .hero-side {
+      width: 100%;
+      color: #a8aeb5;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .liquidity-field {
+      position: relative;
+      height: 132px;
+      margin-bottom: 11px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background:
+        linear-gradient(90deg, transparent 49.8%, rgba(255, 255, 255, .055) 50%, transparent 50.2%),
+        linear-gradient(transparent 49.8%, rgba(255, 255, 255, .055) 50%, transparent 50.2%),
+        radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), .12), transparent 48%),
+        rgba(255, 255, 255, .018);
+    }
+
+    .field-label, .field-axis {
+      position: absolute;
+      color: #686f77;
+      font: 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .1em;
+    }
+
+    .field-label { top: 13px; left: 14px; }
+    .field-axis { right: 14px; bottom: 12px; color: var(--accent-soft); }
+
+    .field-core, .field-ring, .field-node {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .field-core {
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      color: #101613;
+      background: var(--accent);
+      box-shadow: 0 0 35px rgba(var(--accent-rgb), .42);
+      font-size: 18px;
+      font-weight: 800;
+      transition: transform 750ms var(--ease-flow), background-color 400ms ease;
+    }
+
+    body[data-mode="easing"] .field-core { transform: translate(-50%, -50%) scale(1.08); }
+
+    .field-ring {
+      border: 1px solid rgba(var(--accent-rgb), .38);
+      transition: width 850ms var(--ease-flow), height 850ms var(--ease-flow), opacity 500ms ease;
+    }
+
+    .field-ring.r1 { width: 58px; height: 58px; opacity: .85; }
+    .field-ring.r2 { width: 82px; height: 82px; opacity: .5; }
+    .field-ring.r3 { width: 108px; height: 108px; opacity: .25; }
+    body[data-mode="easing"] .field-ring.r1 { width: 70px; height: 70px; }
+    body[data-mode="easing"] .field-ring.r2 { width: 98px; height: 98px; }
+    body[data-mode="easing"] .field-ring.r3 { width: 126px; height: 126px; }
+
+    .field-node {
+      z-index: 3;
+      width: 5px;
+      height: 5px;
+      background: var(--accent-soft);
+      box-shadow: 0 0 9px var(--accent);
+      transition: transform 850ms var(--ease-flow);
+    }
+
+    .field-node.n1 { transform: translate(27px, -33px); }
+    .field-node.n2 { transform: translate(-47px, 14px); }
+    .field-node.n3 { transform: translate(39px, 31px); }
+    body[data-mode="easing"] .field-node.n1 { transform: translate(38px, -44px); }
+    body[data-mode="easing"] .field-node.n2 { transform: translate(-59px, 20px); }
+    body[data-mode="easing"] .field-node.n3 { transform: translate(51px, 42px); }
+
+    .hero-description { display: block; padding-left: 2px; }
+
+    .mode-switch {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      max-width: 560px;
+      margin-top: 13px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #0d1013;
+      isolation: isolate;
+    }
+
+    .mode-indicator {
+      position: absolute;
+      z-index: -1;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc(50% - 7px);
+      border: 1px solid rgba(var(--accent-rgb), .38);
+      border-radius: 13px;
+      background: rgba(var(--accent-rgb), .14);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .08), 0 8px 30px rgba(var(--accent-rgb), .08);
+      transform: translateX(0);
+      transition: transform 600ms var(--ease-flow), border-color 400ms ease, background-color 400ms ease;
+    }
+
+    body[data-mode="easing"] .mode-indicator { transform: translateX(calc(100% + 4px)); }
+
+    .mode-button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 13px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      padding: 7px 14px;
+      transition: color 250ms ease, transform 120ms var(--ease-out);
+    }
+
+    .mode-button[aria-pressed="true"] { color: var(--text); }
+    .mode-button strong { display: block; font-size: 14px; font-weight: 700; }
+    .mode-button small { display: block; margin-top: 3px; color: inherit; opacity: .65; font-size: 10px; letter-spacing: .03em; }
+
+    .transmission {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: rgba(14, 17, 21, .88);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .34), inset 0 1px rgba(255, 255, 255, .035);
+    }
+
+    .transmission::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 17% 48%, rgba(var(--accent-rgb), .09), transparent 28%);
+      transition: background 600ms ease;
+    }
+
+    .section-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-label { color: #b4bac0; font-size: 10px; font-weight: 750; letter-spacing: .17em; text-transform: uppercase; }
+    .section-state { display: flex; align-items: center; gap: 9px; color: var(--accent-soft); font-size: 11px; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 16px var(--accent); }
+
+    .flow-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(220px, .85fr) minmax(210px, .7fr) minmax(500px, 1.65fr);
+      min-height: 430px;
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      padding: 28px;
+    }
+
+    .stage + .stage { border-left: 1px solid var(--line); }
+
+    .stage-index {
+      position: absolute;
+      top: 20px;
+      left: 22px;
+      color: #555d65;
+      font: 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .12em;
+    }
+
+    .policy-core { align-items: center; }
+
+    .dial {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(19vw, 210px);
+      min-width: 170px;
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 50%;
+      background:
+        repeating-conic-gradient(from -2deg, rgba(255, 255, 255, .16) 0deg 1deg, transparent 1deg 12deg),
+        radial-gradient(circle, #15191e 0 50%, transparent 50.5%),
+        radial-gradient(circle, rgba(var(--accent-rgb), .12), transparent 68%);
+      box-shadow: inset 0 0 0 13px #101317, inset 0 0 0 14px rgba(255, 255, 255, .06), 0 20px 55px rgba(0, 0, 0, .5);
+    }
+
+    .dial::before {
+      content: "";
+      position: absolute;
+      width: 73%;
+      height: 73%;
+      border: 1px solid rgba(var(--accent-rgb), .45);
+      border-radius: 50%;
+      box-shadow: 0 0 35px rgba(var(--accent-rgb), .08);
+    }
+
+    .dial-needle {
+      position: absolute;
+      bottom: 50%;
+      left: calc(50% - 1px);
+      width: 2px;
+      height: 32%;
+      border-radius: 2px;
+      background: linear-gradient(to top, var(--accent), var(--accent-soft));
+      box-shadow: 0 0 13px var(--accent);
+      transform-origin: 50% 100%;
+      transform: rotate(42deg);
+      transition: transform 850ms var(--ease-flow);
+    }
+
+    body[data-mode="easing"] .dial-needle { transform: rotate(-42deg); }
+
+    .dial-cap { position: absolute; width: 12px; height: 12px; border: 3px solid #191e24; border-radius: 50%; background: var(--accent); box-shadow: 0 0 15px var(--accent); }
+    .dial-copy { position: relative; z-index: 1; margin-top: 54px; text-align: center; }
+    .dial-copy strong { display: block; font-size: clamp(22px, 2.3vw, 32px); letter-spacing: -.04em; }
+    .dial-copy small { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+
+    .policy-pills { display: flex; gap: 7px; margin-top: 22px; }
+    .pill { padding: 6px 9px; border: 1px solid rgba(var(--accent-rgb), .24); border-radius: 999px; color: var(--accent-soft); background: rgba(var(--accent-rgb), .07); font-size: 10px; }
+
+    .channel { gap: 16px; }
+
+    .channel-item {
+      position: relative;
+      padding: 18px 18px 18px 44px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .022);
+      overflow: hidden;
+    }
+
+    .channel-item::before {
+      content: "";
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      transform: translateY(-50%);
+      box-shadow: 0 0 0 5px rgba(var(--accent-rgb), .07);
+    }
+
+    .channel-item::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .13), transparent);
+      transform: translateX(-110%);
+    }
+
+    body.is-transmitting .channel-item::after { animation: scan 650ms var(--ease-flow) forwards; }
+    body.is-transmitting .channel-item:nth-child(3)::after { animation-delay: 160ms; }
+
+    .channel-item strong { display: block; font-size: 14px; }
+    .channel-item span { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .channel-arrow { color: var(--accent); float: right; font-size: 16px; line-height: .8; }
+
+    .connector {
+      position: absolute;
+      z-index: 4;
+      top: 50%;
+      right: -25px;
+      width: 49px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(var(--accent-rgb), .25), var(--accent), rgba(var(--accent-rgb), .25));
+      pointer-events: none;
+    }
+
+    .connector::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 0;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 13px var(--accent);
+      opacity: 0;
+    }
+
+    body.is-transmitting .connector::after { animation: travel 620ms var(--ease-flow) forwards; }
+    .channel .connector::after { animation-delay: 530ms !important; }
+
+    .assets-stage { justify-content: flex-start; padding-top: 66px; }
+
+    .assets-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+    .asset-card {
+      position: relative;
+      min-height: 150px;
+      overflow: hidden;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, .038), rgba(255, 255, 255, .012));
+      transition: border-color 350ms ease, transform 500ms var(--ease-out);
+    }
+
+    .asset-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(115deg, transparent 20%, rgba(var(--accent-rgb), .16), transparent 80%);
+      opacity: 0;
+      transform: translateX(-80%);
+    }
+
+    body.is-transmitting .asset-card::after { animation: assetFlash 760ms var(--ease-out) forwards; }
+    body.is-transmitting .asset-card:nth-child(2)::after { animation-delay: 75ms; }
+    body.is-transmitting .asset-card:nth-child(3)::after { animation-delay: 150ms; }
+    body.is-transmitting .asset-card:nth-child(4)::after { animation-delay: 225ms; }
+
+    .asset-top { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 12px; }
+    .asset-name { color: #d4d7da; font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+    .asset-symbol { color: #6f7780; font: 9px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .asset-direction {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 11px;
+      color: var(--accent-soft);
+      font-size: 17px;
+      font-weight: 680;
+      letter-spacing: -.03em;
+    }
+
+    .dir-icon { display: inline-block; transform: rotate(-45deg); transition: transform 700ms var(--ease-flow); }
+    body[data-mode="easing"] .dir-icon { transform: rotate(45deg); }
+    .asset-card[data-asset="usd"] .dir-icon { transform: rotate(45deg); }
+    body[data-mode="easing"] .asset-card[data-asset="usd"] .dir-icon { transform: rotate(-45deg); }
+
+    .spark {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      left: 12px;
+      height: 53px;
+      opacity: .72;
+    }
+
+    .spark svg { width: 100%; height: 100%; overflow: visible; }
+    .spark .gridline { stroke: rgba(255, 255, 255, .055); stroke-width: 1; }
+    .spark .area { fill: url(#areaGradient); opacity: .4; }
+    .spark .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: d 850ms var(--ease-flow); }
+    .spark .last { fill: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); transition: cy 850ms var(--ease-flow); }
+
+    .sequence {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 13px;
+      color: #6e767f;
+      font: 9px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .04em;
+    }
+
+    .sequence i { width: 16px; height: 1px; background: currentColor; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 30px;
+      padding: 18px 4px 0;
+      color: #666e76;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .footer strong { color: #9ca2a9; font-weight: 650; }
+    .footer-code { flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; }
+
+    @keyframes travel {
+      0% { opacity: 0; transform: translateX(0) scale(.8); }
+      15%, 80% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(42px) scale(1.25); }
+    }
+
+    @keyframes scan {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(110%); }
+    }
+
+    @keyframes assetFlash {
+      0% { opacity: 0; transform: translateX(-80%); }
+      35% { opacity: .9; }
+      100% { opacity: 0; transform: translateX(85%); }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .asset-card:hover { transform: translateY(-3px); border-color: rgba(var(--accent-rgb), .3); }
+      .mode-button:hover { color: #d7d9db; }
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-side { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 22px; width: min(100%, 640px); }
+      .liquidity-field { height: 118px; margin-bottom: 0; }
+      .flow-grid { grid-template-columns: 1fr 1fr; }
+      .assets-stage { grid-column: 1 / -1; border-left: 0 !important; border-top: 1px solid var(--line); }
+      .connector { display: none; }
+      .assets-stage { padding-top: 58px; }
+      .asset-card { min-height: 158px; }
+    }
+
+    @media (max-width: 620px) {
+      .shell { padding: 16px 14px 24px; }
+      .brand { font-size: 9px; letter-spacing: .13em; }
+      .topbar { gap: 8px; }
+      .hero { padding: 18px 4px 16px; gap: 10px; }
+      h1 { font-size: clamp(38px, 12.5vw, 56px); line-height: 1; letter-spacing: -.055em; }
+      html[lang^="en"] h1 { font-size: clamp(35px, 11vw, 50px); line-height: .98; }
+      .hero-side { display: block; font-size: 12px; }
+      .liquidity-field { display: none; }
+      .hero-description { display: none; }
+      .mode-switch { margin-top: 10px; }
+      .mode-button { min-height: 43px; padding: 5px 10px; }
+      .mode-button strong { font-size: 13px; }
+      .transmission { border-radius: 20px; }
+      .section-head { padding: 15px; }
+      .section-label { letter-spacing: .11em; }
+      .flow-grid { display: block; }
+      .stage { min-height: 340px; padding: 52px 20px 30px; }
+      .stage + .stage { border-left: 0; border-top: 1px solid var(--line); }
+      .dial { width: 188px; }
+      .channel { min-height: auto; gap: 10px; }
+      .assets-stage { min-height: auto; padding: 54px 12px 14px; }
+      .assets-grid { grid-template-columns: 1fr; }
+      .asset-card { min-height: 142px; }
+      .footer { flex-direction: column; gap: 8px; padding-inline: 2px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; scroll-behavior: auto !important; }
+      .dial-needle, .dir-icon, .mode-indicator, .spark .line, .spark .last { transition-duration: 180ms !important; }
+    }
+
+    @media (prefers-contrast: more) {
+      :root { --line: rgba(255, 255, 255, .25); --muted: #aeb5bc; }
+      .transmission { background: #0e1115; }
+    }
+  </style>
+</head>
+<body data-mode="tightening">
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span data-i18n="brand">货币传导图谱</span></div>
+      <div class="utility">
+        <div class="lang-switch" aria-label="Language">
+          <button type="button" data-lang="zh" aria-pressed="true">中</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow">从政策到市场</p>
+        <h1><span data-i18n="heroA">货币政策</span><br><span class="hero-word" data-i18n="heroB">如何影响市场？</span></h1>
+        <div class="mode-switch" role="group" aria-label="Policy stance">
+          <span class="mode-indicator" aria-hidden="true"></span>
+          <button class="mode-button" type="button" data-mode="tightening" aria-pressed="true">
+            <strong data-i18n="tightening">货币收紧</strong>
+            <small data-i18n="tighteningTools">加息 · QT / 缩表</small>
+          </button>
+          <button class="mode-button" type="button" data-mode="easing" aria-pressed="false">
+            <strong data-i18n="easing">货币宽松</strong>
+            <small data-i18n="easingTools">降息 · QE / 扩表</small>
+          </button>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="liquidity-field" aria-hidden="true">
+          <span class="field-label">LIQUIDITY FIELD</span>
+          <span class="field-ring r1"></span><span class="field-ring r2"></span><span class="field-ring r3"></span>
+          <span class="field-node n1"></span><span class="field-node n2"></span><span class="field-node n3"></span>
+          <span class="field-core">↓</span>
+          <span class="field-axis">CONTRACT</span>
+        </div>
+        <span class="hero-description" data-i18n="intro">利率与资产负债表改变流动性的方向，随后通过金融条件传导至股、金、债、汇。</span>
+      </div>
+    </section>
+
+    <section class="transmission" aria-live="polite">
+      <div class="section-head">
+        <span class="section-label" data-i18n="sectionLabel">典型市场传导</span>
+        <span class="section-state"><i class="live-dot" aria-hidden="true"></i><span id="stateText">收紧中</span></span>
+      </div>
+
+      <div class="flow-grid">
+        <section class="stage policy-core">
+          <span class="stage-index">01 / POLICY</span>
+          <div class="dial" aria-hidden="true">
+            <span class="dial-needle"></span>
+            <span class="dial-cap"></span>
+            <span class="dial-copy"><strong id="dialMain">收紧</strong><small id="dialSub">LIQUIDITY ↓</small></span>
+          </div>
+          <div class="policy-pills">
+            <span class="pill" id="ratePill">利率 ↑</span>
+            <span class="pill" id="balancePill">央行资产负债表 ↓</span>
+          </div>
+          <i class="connector" aria-hidden="true"></i>
+        </section>
+
+        <section class="stage channel">
+          <span class="stage-index">02 / CHANNEL</span>
+          <div class="channel-item">
+            <strong><span data-i18n="liquidity">市场流动性</span><span class="channel-arrow" id="liquidityArrow">↓</span></strong>
+            <span id="liquidityState">减少</span>
+          </div>
+          <div class="channel-item">
+            <strong><span data-i18n="conditions">金融条件</span><span class="channel-arrow" id="conditionArrow">↑</span></strong>
+            <span id="conditionState">趋紧</span>
+          </div>
+          <i class="connector" aria-hidden="true"></i>
+        </section>
+
+        <section class="stage assets-stage">
+          <span class="stage-index">03 / MARKETS</span>
+          <div class="assets-grid">
+            <article class="asset-card" data-asset="spx">
+              <div class="asset-top"><span class="asset-name" data-i18n="spx">标普 500</span><span class="asset-symbol">SPX</span></div>
+              <div class="asset-direction"><span class="dir-icon">→</span><span class="direction-copy">承压</span></div>
+              <div class="sequence"><span data-i18n="valuation">估值</span><i></i><span id="spxLogic">折现率上升</span></div>
+              <div class="spark" data-chart="spx"></div>
+            </article>
+
+            <article class="asset-card" data-asset="gold">
+              <div class="asset-top"><span class="asset-name" data-i18n="gold">黄金</span><span class="asset-symbol">XAU</span></div>
+              <div class="asset-direction"><span class="dir-icon">→</span><span class="direction-copy">承压</span></div>
+              <div class="sequence"><span data-i18n="holdingCost">持有成本</span><i></i><span id="goldLogic">实际利率上升</span></div>
+              <div class="spark" data-chart="gold"></div>
+            </article>
+
+            <article class="asset-card" data-asset="bonds">
+              <div class="asset-top"><span class="asset-name" data-i18n="bonds">美国国债</span><span class="asset-symbol">UST</span></div>
+              <div class="asset-direction"><span class="dir-icon">→</span><span class="direction-copy">价格承压</span></div>
+              <div class="sequence"><span data-i18n="bondPrice">债券价格</span><i></i><span id="bondLogic">收益率上升</span></div>
+              <div class="spark" data-chart="bonds"></div>
+            </article>
+
+            <article class="asset-card" data-asset="usd">
+              <div class="asset-top"><span class="asset-name" data-i18n="usd">美元</span><span class="asset-symbol">DXY</span></div>
+              <div class="asset-direction"><span class="dir-icon">→</span><span class="direction-copy">走强</span></div>
+              <div class="sequence"><span data-i18n="yieldGap">利差</span><i></i><span id="usdLogic">美元吸引力上升</span></div>
+              <div class="spark" data-chart="usd"></div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span><strong data-i18n="noteLead">阅读提示：</strong><span data-i18n="note">这是常见的第一层市场反应，不是预测。实际表现还会受到通胀、增长与市场预期影响。</span></span>
+      <span class="footer-code">RATE → LIQUIDITY → ASSETS</span>
+    </footer>
+  </main>
+
+  <script>
+    const translations = {
+      zh: {
+        brand: '货币传导图谱', eyebrow: '从政策到市场', heroA: '货币政策', heroB: '如何影响市场？',
+        tightening: '货币收紧', tighteningTools: '加息 · QT / 缩表', easing: '货币宽松', easingTools: '降息 · QE / 扩表',
+        intro: '利率与资产负债表改变流动性的方向，随后通过金融条件传导至股、金、债、汇。',
+        sectionLabel: '典型市场传导', liquidity: '市场流动性', conditions: '金融条件', spx: '标普 500', gold: '黄金', bonds: '美国国债', usd: '美元',
+        valuation: '估值', holdingCost: '持有成本', bondPrice: '债券价格', yieldGap: '利差', noteLead: '阅读提示：',
+        note: '这是常见的第一层市场反应，不是预测。实际表现还会受到通胀、增长与市场预期影响。'
+      },
+      en: {
+        brand: 'MONETARY TRANSMISSION', eyebrow: 'FROM POLICY TO MARKETS', heroA: 'How monetary policy', heroB: 'moves markets.',
+        tightening: 'Monetary tightening', tighteningTools: 'RATE HIKES · QT', easing: 'Monetary easing', easingTools: 'RATE CUTS · QE',
+        intro: 'Rates and central-bank balance sheets redirect liquidity, then transmit through financial conditions into stocks, gold, Treasuries and the dollar.',
+        sectionLabel: 'TYPICAL MARKET TRANSMISSION', liquidity: 'Market liquidity', conditions: 'Financial conditions', spx: 'S&P 500', gold: 'Gold', bonds: 'US Treasuries', usd: 'US Dollar',
+        valuation: 'Valuation', holdingCost: 'Carry cost', bondPrice: 'Bond prices', yieldGap: 'Yield gap', noteLead: 'How to read this: ',
+        note: 'This shows common first-order reactions, not a forecast. Inflation, growth and market expectations can change the outcome.'
+      }
+    };
+
+    const states = {
+      tightening: {
+        colors: ['#ff5d45', '255, 93, 69', '#ffc0b5'],
+        zh: {
+          state: '收紧中', dial: '收紧', dialSub: '流动性 ↓', rate: '政策利率 ↑', balance: '央行资产负债表 ↓', liquidity: '减少', condition: '趋紧',
+          assets: [['承压', '折现率上升'], ['承压', '实际利率上升'], ['价格承压', '收益率上升'], ['走强', '美元吸引力上升']]
+        },
+        en: {
+          state: 'TIGHTENING', dial: 'Tighten', dialSub: 'LIQUIDITY ↓', rate: 'POLICY RATE ↑', balance: 'CENTRAL BANK ASSETS ↓', liquidity: 'Contracts', condition: 'Tighten',
+          assets: [['Under pressure', 'Higher discount rate'], ['Under pressure', 'Higher real yields'], ['Prices under pressure', 'Yields rise'], ['Strengthens', 'Dollar more attractive']]
+        }
+      },
+      easing: {
+        colors: ['#55e6a5', '85, 230, 165', '#baf8da'],
+        zh: {
+          state: '宽松中', dial: '宽松', dialSub: '流动性 ↑', rate: '政策利率 ↓', balance: '央行资产负债表 ↑', liquidity: '增加', condition: '趋松',
+          assets: [['受益', '折现率下降'], ['受益', '实际利率下降'], ['价格受益', '收益率下降'], ['走弱', '美元吸引力下降']]
+        },
+        en: {
+          state: 'EASING', dial: 'Ease', dialSub: 'LIQUIDITY ↑', rate: 'POLICY RATE ↓', balance: 'CENTRAL BANK ASSETS ↑', liquidity: 'Expands', condition: 'Ease',
+          assets: [['Supported', 'Lower discount rate'], ['Supported', 'Lower real yields'], ['Prices supported', 'Yields fall'], ['Weakens', 'Dollar less attractive']]
+        }
+      }
+    };
+
+    const chartPaths = {
+      down: 'M1 8 C14 10 20 6 32 15 S49 25 59 22 S76 35 88 33 S103 43 119 47',
+      up: 'M1 47 C14 45 20 49 32 40 S49 30 59 33 S76 20 88 22 S103 11 119 7'
+    };
+
+    let language = navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    let mode = 'tightening';
+    let transmissionTimer;
+
+    function chartMarkup(asset) {
+      const isUsd = asset === 'usd';
+      const direction = mode === 'tightening' ? (isUsd ? 'up' : 'down') : (isUsd ? 'down' : 'up');
+      const cy = direction === 'up' ? 7 : 47;
+      return `<svg viewBox="0 0 120 54" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+        <path class="gridline" d="M0 27 H120"/><path class="line" d="${chartPaths[direction]}"/><circle class="last" cx="119" cy="${cy}" r="2.5"/>
+      </svg>`;
+    }
+
+    function renderCharts() {
+      document.querySelectorAll('[data-chart]').forEach(chart => { chart.innerHTML = chartMarkup(chart.dataset.chart); });
+    }
+
+    function setLanguage(nextLanguage) {
+      language = nextLanguage;
+      document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+      document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = translations[language][node.dataset.i18n]; });
+      document.querySelectorAll('[data-lang]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === language)));
+      renderState(false);
+    }
+
+    function renderState(animate = true) {
+      const state = states[mode];
+      const copy = state[language];
+      document.body.dataset.mode = mode;
+      document.documentElement.style.setProperty('--accent', state.colors[0]);
+      document.documentElement.style.setProperty('--accent-rgb', state.colors[1]);
+      document.documentElement.style.setProperty('--accent-soft', state.colors[2]);
+      document.documentElement.style.setProperty('--direction', mode === 'tightening' ? '-1' : '1');
+      document.querySelectorAll('[data-mode]').forEach(button => {
+        if (button.classList.contains('mode-button')) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+      });
+
+      document.getElementById('stateText').textContent = copy.state;
+      document.getElementById('dialMain').textContent = copy.dial;
+      document.getElementById('dialSub').textContent = copy.dialSub;
+      document.getElementById('ratePill').textContent = copy.rate;
+      document.getElementById('balancePill').textContent = copy.balance;
+      document.getElementById('liquidityState').textContent = copy.liquidity;
+      document.getElementById('conditionState').textContent = copy.condition;
+      document.getElementById('liquidityArrow').textContent = mode === 'tightening' ? '↓' : '↑';
+      document.getElementById('conditionArrow').textContent = mode === 'tightening' ? '↑' : '↓';
+      document.querySelector('.field-core').textContent = mode === 'tightening' ? '↓' : '↑';
+      document.querySelector('.field-axis').textContent = mode === 'tightening' ? 'CONTRACT' : 'EXPAND';
+
+      const cards = document.querySelectorAll('.asset-card');
+      cards.forEach((card, index) => {
+        card.querySelector('.direction-copy').textContent = copy.assets[index][0];
+        card.querySelector('.sequence span:last-child').textContent = copy.assets[index][1];
+      });
+      renderCharts();
+
+      if (animate) {
+        clearTimeout(transmissionTimer);
+        document.body.classList.remove('is-transmitting');
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          document.body.classList.add('is-transmitting');
+          transmissionTimer = setTimeout(() => document.body.classList.remove('is-transmitting'), 1500);
+        }));
+      }
+    }
+
+    document.querySelectorAll('.mode-button').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.mode === mode) return;
+        mode = button.dataset.mode;
+        renderState(true);
+      });
+    });
+
+    document.querySelectorAll('[data-lang]').forEach(button => {
+      button.addEventListener('click', () => setLanguage(button.dataset.lang));
+    });
+
+    setLanguage(language);
+  </script>
+</body>
+</html>

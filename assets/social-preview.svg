@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#fff" stroke-opacity=".035"/>
+    </pattern>
+    <radialGradient id="glow" cx="70%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#ff5d45" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ff5d45" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#080a0d"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g transform="translate(70 68)">
+    <circle cx="10" cy="10" r="9" fill="none" stroke="#ff5d45" stroke-opacity=".5"/>
+    <circle cx="10" cy="10" r="3" fill="#ff5d45"/>
+    <text x="32" y="15" fill="#f3f2ed" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="3">MONETARY POLICY MAP</text>
+  </g>
+  <text x="70" y="230" fill="#f3f2ed" font-family="Arial, sans-serif" font-size="82" font-weight="700" letter-spacing="-4">How monetary policy</text>
+  <text x="70" y="320" fill="#ff725e" font-family="Arial, sans-serif" font-size="82" font-weight="700" letter-spacing="-4">moves markets.</text>
+  <text x="74" y="382" fill="#9098a0" font-family="Arial, sans-serif" font-size="22">RATE HIKES · RATE CUTS · QE · QT</text>
+  <g transform="translate(865 292)">
+    <circle r="138" fill="none" stroke="#ff5d45" stroke-opacity=".13"/>
+    <circle r="102" fill="none" stroke="#ff5d45" stroke-opacity=".24"/>
+    <circle r="66" fill="none" stroke="#ff5d45" stroke-opacity=".42"/>
+    <circle r="31" fill="#ff5d45"/>
+    <path d="M0-11V11M-8 3 0 11 8 3" fill="none" stroke="#111419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="91" cy="-57" r="5" fill="#ffc0b5"/>
+    <circle cx="-112" cy="31" r="5" fill="#ffc0b5"/>
+    <circle cx="82" cy="93" r="5" fill="#ffc0b5"/>
+  </g>
+  <g transform="translate(70 536)" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="1.5">
+    <text fill="#ff8b79">POLICY</text><path d="M80-5h65" stroke="#596068"/><text x="160" fill="#a5abb1">LIQUIDITY</text><path d="M260-5h65" stroke="#596068"/><text x="340" fill="#a5abb1">MARKETS</text>
+  </g>
+</svg>
